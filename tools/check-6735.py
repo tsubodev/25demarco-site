@@ -22,8 +22,7 @@ with sync_playwright() as p:
         page.goto(args.url)
         page.locator('.start-button').click()
         page.locator('[data-person="4"]').click()
-        for _ in range(2):
-            page.locator('#page-next').click()
+        page.locator('#page-next').click()
         page.wait_for_function('window.viewer?.scene.pointclouds.filter(c=>c.visible).length === 17',timeout=45000)
         page.wait_for_function('viewer.scene.pointclouds.reduce((n,c)=>n+c.numVisiblePoints,0)>0',timeout=45000)
         page.wait_for_timeout(1500)

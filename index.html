@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Conheça os puxadores e seus percursos pela região da 25 de Março.">
   <link rel="icon" href="data:,">
-  <title>25 de Março — Percursos</title>
+  <title>Quem puxa a 25 de Março?</title>
 	<link rel="stylesheet" type="text/css" href="vendor/potree-1.8.2/build/potree/potree.css">
 	<link rel="stylesheet" type="text/css" href="vendor/potree-1.8.2/libs/jquery-ui/jquery-ui.min.css">
 	<link rel="stylesheet" type="text/css" href="vendor/potree-1.8.2/libs/openlayers3/ol.css">
 	<link rel="stylesheet" type="text/css" href="vendor/potree-1.8.2/libs/spectrum/spectrum.css">
 	<link rel="stylesheet" type="text/css" href="vendor/potree-1.8.2/libs/jstree/themes/mixed/style.css">
-  <link rel="stylesheet" href="assets/interface.css?v=fusion-1-apresentacao">
+  <link rel="stylesheet" href="assets/interface.css?v=bolinhas">
 </head>
 <body class="home-view menu-open">
   <header class="site-header">
-    <h1 class="site-title"><button id="home-button" type="button" aria-label="Voltar à apresentação">TÍTULO</button></h1>
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="people-menu">MENU <span aria-hidden="true">▾</span></button>
+    <p class="site-title"><button id="home-button" type="button" aria-label="Quem puxa a 25 de Março? Voltar à apresentação">QUEM PUXA A 25 DE MARÇO?</button></p>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="people-menu">MENU DOS PUXADORES <span aria-hidden="true">▾</span></button>
   </header>
   <main class="workspace" id="workspace" inert>
     <div class="viewer-column">
@@ -27,43 +27,58 @@
           <button id="page-next" type="button" aria-label="Próxima página"><span>Próxima</span> →</button>
         </nav>
         <div id="potree_render_area" class="potree_container"></div>
+        <img id="moment-reference" class="moment-reference" alt="" hidden>
         <button id="viewer-interaction" class="viewer-interaction" type="button" aria-pressed="false">EXPLORAR NUVEM</button>
         <p id="viewer-status" class="viewer-status" role="status">Selecione um puxador para conhecer seu percurso.</p>
       </section>
       <section id="tiago-moments" class="moments-panel" aria-labelledby="moments-title" hidden>
-        <h3 id="moments-title">Momentos do percurso</h3>
+        <h2 id="moments-title">Momentos do percurso</h2>
         <div id="moment-views" class="moment-views" role="group" aria-label="Vistas da nuvem">
           <button type="button" data-moment="overview" aria-pressed="true">Vista geral</button>
         </div>
         <div id="moment-description" aria-live="polite" aria-atomic="true" hidden>
-          <h4 id="moment-title"></h4>
+          <h3 id="moment-title"></h3>
           <p id="moment-caption"></p>
         </div>
       </section>
     </div>
     <aside class="story-panel" aria-labelledby="person-heading">
-      <h2 id="person-heading"><span>PUXADOR 1 - GUILHERME</span></h2>
-      <img id="route-map" class="route-map" src="assets/layout/map-1.webp" alt="Mapa do percurso de Guilherme" width="1200" height="799">
+      <h1 id="person-heading"><span>PUXADOR 1 - GUILHERME</span></h1>
+      <img id="route-map" class="route-map" alt="" width="1200" height="799" hidden>
       <div class="story-copy"><p id="person-story"></p></div>
       <div class="photo-column" aria-label="Fotografias do percurso"></div>
     </aside>
   </main>
   <section id="start-menu" class="start-screen" aria-label="Apresentação">
     <div id="home-content">
-      <button class="start-button" type="button">iniciar <span aria-hidden="true">&gt;</span></button>
-      <div class="intro-copy">
-        <h2>TÍTULO</h2>
+      <div class="home-actions">
+        <button class="help-button" type="button" aria-expanded="false" aria-controls="navigation-help">como navegar <span aria-hidden="true">&gt;</span></button>
+        <button class="start-button" type="button" aria-expanded="false" aria-controls="people-menu">iniciar <span aria-hidden="true">&gt;</span></button>
+      </div>
+      <article class="intro-copy" id="intro-copy">
+        <h1>QUEM PUXA A 25 DE MARÇO?</h1>
+        <div class="intro-text">
         <p>Ao observar com mais atenção a organização e os padrões de funcionamento da Rua 25 de Março, os movimentos orquestrados pelos puxadores revelam parte da dinâmica comercial da região. Esses trabalhadores atuam como ponte entre os comerciantes das galerias e os pedestres, possíveis compradores, atraindo e encaminhando as pessoas até lojas parceiras em troca de uma comissão pelo serviço.</p>
         <p>Como forma de representar esses percursos dinâmicos e complexos, explora-se o uso de imagens geradas a partir de nuvens de pontos, produzidas por meio de gravações com uma câmera 360° durante os trajetos realizados com quatro puxadores. Somadas a mapas dos percursos, fotografias e relatos das experiências, essas imagens buscam aproximar quem acessa a plataforma do cotidiano desses trabalhadores e das diferentes camadas que compõem essa dinâmica comercial.</p>
         <p>A sobreposição dos registros permite visualizar a rede de relações entre puxadores, comerciantes e pedestres, assim como suas formas de atuação e ocupação do espaço. Dessa maneira, a plataforma online procura tornar visível a presença complexa, diversificada e ampliada dos puxadores na Rua 25 de Março, evidenciando práticas fundamentais para o funcionamento da região que muitas vezes passam despercebidas por quem circula por ela.</p>
-      </div>
+        </div>
+      </article>
+      <section id="navigation-help" class="navigation-help" aria-label="Como navegar" tabindex="-1" hidden>
+        <ol>
+          <li><strong>Escolha um percurso</strong><p>Acesse o menu, localizado no canto superior direito da tela, e selecione o puxador cujo percurso deseja conhecer.</p></li>
+          <li><strong>Explore a nuvem de pontos</strong><p>Na parte inferior da tela, em “Momentos do percurso”, selecione os diferentes momentos para se orientar dentro da nuvem de pontos e reconhecer os espaços percorridos. Utilize o scroll do mouse para aproximar ou afastar a visualização e explorar seus detalhes.</p></li>
+          <li><strong>Acompanhe a trajetória</strong><p>Na barra superior da visualização, use “Anterior” e “Próxima” para navegar pelas etapas do mapa. Em “Momentos do percurso”, escolha um ângulo para abrir a vista correspondente.</p></li>
+          <li><strong>Localize-se no mapa</strong><p>Acompanhe a navegação pelo mapa localizado na lateral direita da tela. Conforme você avança pelas etapas, a marcação amarela se desloca pelo trajeto, indicando em qual trecho do percurso você se encontra.</p></li>
+          <li><strong>Conheça o puxador</strong><p>Junto ao mapa, os textos e as imagens apresentam cada puxador e as particularidades da experiência vivida ao longo do percurso.</p></li>
+        </ol>
+      </section>
       <footer class="credits"><p>estúdio vertical, escola da cidade - 2026</p><p>desenvolvido por: gabriel wissenbach, heloysa lobl, pedro sales, rachel haddad, yuri tsubouchi</p></footer>
     </div>
     <nav id="people-menu" class="people-menu" aria-label="Escolha um puxador" hidden>
       <button class="person-option" type="button" data-person="1">PUXADOR 1 - GUILHERME</button>
-      <button class="person-option" type="button" data-person="2">PUXADOR 2 - EMILY</button>
-      <button class="person-option" type="button" data-person="3">PUXADOR 3 - TIAGO</button>
-      <button class="person-option" type="button" data-person="4">PUXADOR 4 - BENNE</button>
+      <button class="person-option" type="button" data-person="2">PUXADOR 2 - MÔNICA</button>
+      <button class="person-option" type="button" data-person="3">PUXADOR 3 - JOÃO</button>
+      <button class="person-option" type="button" data-person="4">PUXADOR 4 - CHIDI</button>
     </nav>
   </section>
 	<script src="vendor/potree-1.8.2/libs/jquery/jquery-3.1.1.min.js"></script>
@@ -81,6 +96,6 @@
 	<script src="vendor/potree-1.8.2/build/potree/potree.js?v=range"></script>
 	<script src="vendor/potree-1.8.2/libs/plasio/js/laslaz.js"></script>
 
-  <script type="module" src="assets/interface.js?v=fusion-1-novas-nuvens"></script>
+  <script type="module" src="assets/interface.js?v=bolinhas"></script>
 </body>
 </html>

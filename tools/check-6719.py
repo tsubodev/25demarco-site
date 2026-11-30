@@ -57,18 +57,17 @@ with sync_playwright() as p:
         page.locator('#page-next').click()
         page.wait_for_function('viewer.scene.pointclouds.filter(c=>c.visible).length === 5', timeout=45000)
         page.locator('#page-next').click()
-        assert 'GPBK6721' in page.locator('#viewer-status').inner_text()
+        assert 'Esta etapa tem mapa e relato.' in page.locator('#viewer-status').inner_text()
         assert page.evaluate('viewer.scene.pointclouds.every(c=>!c.visible)')
         page.locator('#page-previous').click()
         page.go_back()
-        assert 'GPBK6721' in page.locator('#page-indicator').inner_text()
+        assert '5 / 9' in page.locator('#page-indicator').inner_text()
         page.locator('#page-previous').click()
         for person, count in (('1',3),('2',11),('3',5),('4',17),('1',3),('4',17)):
             page.locator('.menu-button').click()
             page.locator(f'[data-person="{person}"]').click()
             if person == '4' and 'GPBK6733' in page.locator('#page-indicator').inner_text():
-                for _ in range(2):
-                    page.locator('#page-next').click()
+                page.locator('#page-next').click()
             if person == '1':
                 while not page.locator('#page-previous').is_disabled():
                     page.locator('#page-previous').click()

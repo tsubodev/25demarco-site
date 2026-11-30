@@ -24,6 +24,12 @@ with sync_playwright() as p:
   assert page.locator('[data-person]').count()==4
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'horizontal overflow'
   page.screenshot(path=str(args.screenshots / f'start-menu-{width}.png'))
+  page.locator('.help-button').click()
+  assert page.locator('#navigation-help li').count() == 5
+  assert page.locator('#navigation-help').is_visible()
+  assert page.locator('#intro-copy').is_hidden()
+  page.keyboard.press('Escape')
+  assert page.locator('#intro-copy').is_visible()
   page.locator('.start-button').click()
   page.locator('[data-person="1"]').click()
   page.wait_for_function('window.viewer?.scene.pointclouds[0]?.numVisiblePoints > 0',timeout=45000)
@@ -70,9 +76,8 @@ with sync_playwright() as p:
   page.locator('.menu-button').click()
   assert page.locator('#start-menu').is_visible()
   page.locator('[data-person="4"]').click()
-  for _ in range(2):
-      page.locator('#page-next').click()
-  assert page.locator('#person-heading').inner_text().startswith('PUXADOR 4')
+  page.locator('#page-next').click()
+  assert page.locator('#person-heading').inner_text() == 'PUXADOR 4 - CHIDI'
   page.wait_for_function('viewer.scene.pointclouds.filter(c=>c.visible).length === 17',timeout=45000)
   page.wait_for_function('viewer.scene.pointclouds.some(c=>c.visible && c.numVisiblePoints > 0)',timeout=45000)
   assert page.evaluate('viewer.scene.pointclouds.filter(c=>c.visible).every(c=>c.name.startsWith("6735 / "))')
@@ -90,8 +95,7 @@ with sync_playwright() as p:
    visible = page.evaluate('viewer.scene.pointclouds.filter(c=>c.visible).map(c=>c.name)')
    assert all(name.startswith(f'{code} / ') for name in visible)
    assert page.locator('#viewer-status').is_hidden()
-   if person != '1':
-    assert page.locator('#tiago-moments').is_hidden()
+   assert page.locator('#tiago-moments').is_visible()
   assert page.evaluate('viewer.scene.pointclouds.length') == 36
   print('PASS: Fusion 1 assignments and cached clouds',width,flush=True)
   page.keyboard.press('Escape');assert page.locator('#start-menu').is_visible()

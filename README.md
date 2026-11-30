@@ -26,11 +26,11 @@ No GitHub Pages, selecione **Settings → Pages → Build and deployment → Sou
 
 ## Interface alpha
 
-O site inicia em uma apresentação com **iniciar >**, conforme o PDF `ev - 25 de março_TESTE_2.pdf`. O botão abre a seleção de puxadores. A associação das nuvens segue o catálogo Fusion 1 abaixo. Cada página carrega apenas seu próprio conjunto; ao trocar de página, apenas os trechos do percurso selecionado ficam visíveis. Os nomes são Guilherme, Emily, Tiago e Benne. O botão MENU permite retornar à seleção; Escape alterna o menu depois que o percurso é aberto. O Potree é inicializado apenas ao entrar no percurso.
+A apresentação **Quem puxa a 25 de Março?** segue o PDF `ev - 25 de março_TESTE_2.pdf`. O botão **iniciar** abre a seleção de Guilherme, Mônica, João e Chidi. O botão **como navegar** mostra as cinco orientações do PDF. Nos percursos, **MENU DOS PUXADORES** abre a seleção e o título retorna à apresentação. O Potree é inicializado ao abrir uma etapa com nuvem cadastrada.
 
-O layout usa roxo, amarelo-claro, títulos em itálico e degradê na abertura. A área do Potree usa fundo transparente sobre o roxo do site, Eye-Dome Lighting desligado, tamanho 0.25, sizing ADAPTIVE e shape CIRCLE. A coluna lateral apresenta mapa estático, relato e quatro fotografias extraídos do PDF. O título e o texto de abertura continuam provisórios como na referência. Os controles da visita e dos eixos ficam em uma seção recolhível depois das fotos. Os créditos seguem a referência fornecida. O menu nativo do Potree permanece desativado.
+A coluna lateral reúne o mapa da etapa, o relato e quatro fotografias. Os mapas são imagens estáticas com uma posição do marcador por etapa. As nuvens em exibição seguem o catálogo Fusion 1 e os botões **Anterior / Próxima**. As vistas pré-definidas ficam em **Momentos do percurso** quando disponíveis.
 
-Em telas maiores, a coluna de informações rola independentemente do visualizador. No celular, os painéis ficam empilhados. Inicialmente, deslizar sobre a nuvem rola a página. O botão **EXPLORAR NUVEM** ativa os gestos 3D; **VOLTAR À ROLAGEM** libera novamente a página. Os mapas e fotos ficam em `assets/layout/`, e os nomes/relatos em `assets/people.js`. O mapa é estático nesta versão, conforme solicitado. O botão TÍTULO retorna à apresentação.
+Em telas maiores, a coluna de informações rola independentemente do visualizador. No celular, os painéis ficam empilhados. Inicialmente, deslizar sobre a nuvem rola a página. O botão **EXPLORAR NUVEM** ativa os gestos 3D. **VOLTAR À ROLAGEM** libera novamente a página. Os mapas e fotos ficam em `assets/layout/`, e os nomes e relatos em `assets/people.js`.
 
 Para verificar a navegação, as configurações da nuvem e os tamanhos de tela (1450, 390 e 375 px), com Playwright e Chromium disponíveis:
 
@@ -42,20 +42,20 @@ O teste também verifica a ausência de erros HTTP/JavaScript, o retorno ao menu
 
 ## Cadastro de point clouds por puxador
 
-O catálogo [Fusion 1](assets/cloud-catalog.json) registra a ordem das colunas da planilha. Cada item representa uma nuvem. Itens sem `sources` aguardam importação. O visualizador e o pacote do Pages usam o mesmo catálogo.
+O catálogo [Fusion 1](assets/cloud-catalog.json) registra a ordem das colunas da planilha. Cada item representa uma nuvem. Itens sem `sources` registram códigos da planilha que ficaram fora da integração. O visualizador e o pacote do Pages usam o mesmo catálogo.
 
-| Puxador | Disponíveis | Aguardando importação, na ordem da planilha |
+| Puxador | Disponíveis | Códigos da planilha sem nuvem no site |
 | --- | --- | --- |
 | 1 · Guilherme | GPBK6717 (3 trechos), GPBK6718 (7), GPBK6719 (12), GPBK6720 (5), GPBK6722 (7), GPBK6723 (11), GPBK6724 (23), GPBK6725 (25) | GPBK6721, GPBK6726 |
-| 2 · Emily | GPBK6727 (11 trechos), GPBK6728 (6), GPBK6729 (5) | GB016730, GPBK6730 |
-| 3 · Thiago | GPBK6732 (5 trechos) | — |
-| 4 · Benny (Benne no site) | GPBK6735 (17 trechos), GPBK6736 (25) | GPBK6733, GPBK6734 |
+| 2 · Mônica | GPBK6727 (11 trechos), GPBK6728 (6), GPBK6729 (5) | GB016730, GPBK6730 |
+| 3 · João | GPBK6732 (5 trechos) | — |
+| 4 · Chidi | GPBK6735 (17 trechos), GPBK6736 (25) | GPBK6733, GPBK6734 |
 
 Ao importar uma nuvem, use `pointclouds/puxador-<número>/<código>/original/` para os arquivos recebidos. Para uma cópia de exibição hospedada no Pages, use `static/` no mesmo conjunto e cadastre o `cloud.js` de cada segmento em `sources` com os campos `url` e `name`. O empacotamento inclui as pastas desses descritores.
 
-Para os conjuntos Potree 2.0 carregados diretamente do GitHub, cadastre em `sources` os caminhos locais dos `metadata.json` e adicione `rawBase` ao conjunto. Essa URL deve apontar para o diretório que contém os mesmos segmentos em um commit fixo do repositório, com barra final. O navegador solicita apenas os intervalos de bytes necessários, e o empacotamento do Pages deixa esses binários no GitHub. A primeira etapa de Emily usa o código GPBK6727, conforme o nome dos arquivos recebidos.
+Para os conjuntos Potree 2.0 carregados diretamente do GitHub, cadastre em `sources` os caminhos locais dos `metadata.json` e adicione `rawBase` ao conjunto. Essa URL deve apontar para o diretório que contém os mesmos segmentos em um commit fixo do repositório, com barra final. O navegador solicita apenas os intervalos de bytes necessários, e o empacotamento do Pages deixa esses binários no GitHub. A primeira etapa de Mônica usa o código GPBK6727, conforme o nome dos arquivos recebidos.
 
-Se faltar uma nuvem, a página continua acessível com texto, mapa e fotos. Os momentos de Thiago foram calibrados na 6719 e precisarão de novas posições para a GPBK6732.
+As bolinhas sem visualização 3D continuam acessíveis com mapa, relato e fotos. A primeira etapa de Chidi também apresenta as referências do storyboard.
 
 Para preparar novos datasets no mesmo formato estático, preservando os originais:
 
@@ -115,7 +115,7 @@ O preparador verifica todos os pontos e limita o erro de quantização a 0,00000
 
 ## Dados de referência da 6735
 
-O XML original em `pointclouds/puxador-4/6735/original/6735 cam.xml` contém 240 posições de câmera. O script `tools/prepare-6735-trajectory.py` permite extrair essas posições para análise. Na etapa 3 de Benne, o site oferece exploração livre da nuvem.
+O XML original em `pointclouds/puxador-4/6735/original/6735 cam.xml` contém 240 posições de câmera. O script `tools/prepare-6735-trajectory.py` permite extrair essas posições para análise. Na segunda etapa de Chidi, o site oferece exploração livre da nuvem e ângulos do storyboard.
 
 ## Rotação de exibição — 6735
 
@@ -129,9 +129,11 @@ Após os +45° em Y, o conjunto 6735 recebe **+90° em X mundial**, anti-horári
 
 ## Etapas dos puxadores
 
-A barra **Anterior / Próxima** segue as posições do catálogo Fusion 1. O Puxador 1 tem 10 etapas, Emily tem 5, Thiago tem 1 e Benne tem 4. Cada etapa abre apenas a nuvem correspondente. Os trechos de uma mesma nuvem são exibidos juntos e as associações pendentes mostram o código que aguarda importação. A GPBK6735 está na etapa 3 de Benne.
+A barra **Anterior / Próxima** segue as bolinhas dos mapas de `assets/route-pages.js`. Guilherme tem 9 etapas, Mônica tem 3, João tem 1 e Chidi tem 3. Links como `#puxador-4/pagina-2` abrem uma etapa diretamente. O histórico do navegador também restaura a etapa correspondente.
 
-Os mapas de `assets/route-pages.js` acompanham as etapas pela posição na lista. Uma etapa sem mapa mostra o relato e as fotos. As referências do PDF que excedem a quantidade de etapas ficam disponíveis nos arquivos para uso futuro. Links como `#puxador-4/pagina-3` abrem diretamente uma etapa. Voltar e avançar no navegador também restaura a nuvem e o mapa correspondentes.
+**Momentos do percurso** apresenta os ângulos e as legendas do storyboard. As 45 vistas 3D estão em `assets/storyboard-moments.js` e usam as coordenadas de exibição de cada nuvem. A primeira etapa de Mônica reúne 6727, 6728 e 6729, com uma nuvem por vez conforme o ângulo selecionado. A primeira etapa de Chidi mostra cinco imagens de referência. A segunda e a terceira exibem 6735 e 6736. Os demais mapas sem nuvem mostram o relato e as fotos.
+
+A câmera percorre uma transição interpolada entre vistas da mesma nuvem. Ao trocar de nuvem, o visualizador desvanece a cena anterior e revela a nova enquadrada. A preferência de movimento reduzido desativa essas transições.
 
 ```sh
 python3 tools/check-subpages.py --url http://127.0.0.1:8000/

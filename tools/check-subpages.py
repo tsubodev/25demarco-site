@@ -1,6 +1,7 @@
-"""Check the Fusion 1 stage order, linked maps and clouds, and browser history."""
+"""Check map stages, camera moments, and cloud transitions in Chromium."""
 import argparse
 import json
+from math import dist
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -10,6 +11,24 @@ parser.add_argument('--url', default='http://127.0.0.1:8000/')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 catalog = json.loads((root / 'assets/cloud-catalog.json').read_text())
+datasets = {dataset['code']: dataset.get('sources', []) for person in catalog.values() for dataset in person}
+stages = {
+    '1': [('6717', 4), ('6718', 4), ('6719', 5), ('6720', 1), (None, 0),
+          ('6722', 2), ('6723', 3), ('6724', 3), ('6725', 3)],
+    '2': [('6727', 5), (None, 0), (None, 0)],
+    '3': [('6732', 4)],
+    '4': [(None, 5), ('6735', 5), ('6736', 6)],
+}
+
+
+def wait_for_cloud(page, code):
+    page.wait_for_function(
+        '(code) => window.viewer?.scene.pointclouds.some(c => c.visible && c.userData.datasetCode === code && c.numVisiblePoints > 0)',
+        arg=code, timeout=45000,
+    )
+    visible = page.evaluate('viewer.scene.pointclouds.filter(c => c.visible).map(c => c.name)')
+    assert visible == [source['name'] for source in datasets[code]]
+
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=[
@@ -19,95 +38,109 @@ with sync_playwright() as p:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('response', lambda response: errors.append(response.url) if response.status >= 400 else None)
+    page.emulate_media(reduced_motion='reduce')
     page.goto(args.url)
     page.locator('.start-button').click()
     indicator = page.locator('#page-indicator')
     next_page = page.locator('#page-next')
     previous_page = page.locator('#page-previous')
+    map_image = page.locator('#route-map')
+    panel = page.locator('#tiago-moments')
+    moment_buttons = panel.locator('[data-moment]:not([data-moment="overview"])')
+    reference = page.locator('#moment-reference')
 
-    for person, count, maps in (('1', 10, 9), ('2', 5, 3), ('3', 1, 1), ('4', 4, 4)):
+    for person, steps in stages.items():
         page.locator(f'[data-person="{person}"]').click()
         expect(previous_page).to_be_disabled()
-        for index, dataset in enumerate(catalog[person], start=1):
-            expect(indicator).to_contain_text(f'{dataset["code"]} · {index} / {count}')
-            assert page.url.endswith(f'#puxador-{person}/pagina-{index}')
-            map_image = page.locator('#route-map')
-            if index <= maps:
-                expect(map_image).to_be_visible()
-                page.wait_for_function('document.querySelector("#route-map").naturalWidth > 0')
-            else:
-                expect(map_image).to_be_hidden()
-
-            sources = dataset.get('sources', [])
-            if sources:
-                page.wait_for_function(
-                    '(code)=>window.viewer?.scene.pointclouds.some(c=>c.visible && c.userData.datasetCode===code && c.numVisiblePoints>0)',
-                    arg=dataset['code'], timeout=45000,
-                )
-                visible = page.evaluate('viewer.scene.pointclouds.filter(c=>c.visible).map(c=>c.name)')
-                assert visible == [source['name'] for source in sources]
-                expect(page.locator('#viewer-status')).to_be_hidden()
-            else:
-                expect(page.locator('#viewer-status')).to_contain_text(f'{dataset["code"]} aguardando importação')
-                assert page.evaluate('!window.viewer || viewer.scene.pointclouds.every(c=>!c.visible)')
-            assert page.locator('#guided-route, #tour-play, #tour-path, #reference-axes-toggle').count() == 0
-            if dataset['code'] == 'GPBK6717':
-                expect(page.locator('#tiago-moments')).to_be_visible()
-                expect(page.locator('#moment-description')).to_be_hidden()
-                expected_titles = ('Shopping Mix', 'Entrada da galeria', 'Quiosques e lojas', 'Primeira loja')
-                poses = set()
-                for moment, title in enumerate(expected_titles):
-                    page.locator(f'[data-moment="{moment}"]').click()
-                    expect(page.locator('#moment-title')).to_have_text(title)
-                    expect(page.locator('#moment-caption')).not_to_be_empty()
-                    assert page.evaluate('viewer.scene.pointclouds.filter(c=>c.visible).length') == 3
-                    poses.add(tuple(page.evaluate('viewer.scene.view.position.toArray()')))
-                assert len(poses) == 4
-                page.locator('[data-moment="overview"]').click()
+        for step, (code, count) in enumerate(steps, start=1):
+            expect(indicator).to_contain_text(f'{step} / {len(steps)}')
+            assert page.url.endswith(f'#puxador-{person}/pagina-{step}')
+            expect(map_image).to_be_visible()
+            page.wait_for_function('document.querySelector("#route-map").naturalWidth > 0')
+            expect(moment_buttons).to_have_count(count)
+            if code:
+                wait_for_cloud(page, f'GPBK{code}')
                 expect(page.locator('#moment-description')).to_be_hidden()
             else:
-                expect(page.locator('#tiago-moments')).to_be_hidden()
-
-            if index < count:
+                assert page.evaluate('!window.viewer || viewer.scene.pointclouds.every(c => !c.visible)')
+                if count:
+                    expect(reference).to_be_visible()
+                    for moment in moment_buttons.all():
+                        moment.click()
+                        expect(moment).to_have_attribute('aria-pressed', 'true')
+                        page.wait_for_function('document.querySelector("#moment-reference").naturalWidth > 0')
+                else:
+                    expect(page.locator('#viewer-status')).to_contain_text('Esta etapa tem mapa e relato.')
+            if step < len(steps):
                 next_page.click()
-
         expect(next_page).to_be_disabled()
         page.locator('.menu-button').click()
 
-    # Re-enter at the last stage, then verify history switches both ways.
     page.locator('[data-person="4"]').click()
-    expect(indicator).to_contain_text('GPBK6736 · 4 / 4')
+    expect(indicator).to_contain_text('GPBK6736 · 3 / 3')
     previous_page.click()
-    expect(indicator).to_contain_text('GPBK6735 · 3 / 4')
+    expect(indicator).to_contain_text('GPBK6735 · 2 / 3')
     page.go_back()
-    expect(indicator).to_contain_text('GPBK6736 · 4 / 4')
+    expect(indicator).to_contain_text('GPBK6736 · 3 / 3')
     page.go_forward()
-    expect(indicator).to_contain_text('GPBK6735 · 3 / 4')
-    expected_segments = sum(len(dataset.get('sources', [])) for datasets in catalog.values() for dataset in datasets)
-    assert page.evaluate('viewer.scene.pointclouds.length') == expected_segments
+    expect(indicator).to_contain_text('GPBK6735 · 2 / 3')
 
-    direct = browser.new_page(viewport={'width': 1450, 'height': 1024})
-    direct.goto(args.url + '#puxador-1/pagina-2')
-    expect(direct.locator('#page-indicator')).to_contain_text('GPBK6718 · 2 / 10')
-    direct.wait_for_function('window.viewer?.scene.pointclouds.filter(c=>c.visible).length === 7')
+    page.goto(args.url + '#puxador-2/pagina-1')
+    wait_for_cloud(page, 'GPBK6727')
+    map_url = map_image.get_attribute('src')
+    page.emulate_media(reduced_motion='no-preference')
+    for index, code in ((0, 'GPBK6727'), (2, 'GPBK6728'), (4, 'GPBK6729')):
+        if index:
+            assert moment_buttons.nth(index).evaluate('button => { button.click(); return document.querySelector(".viewer-frame").classList.contains("is-switching-cloud"); }')
+        else:
+            moment_buttons.nth(index).click()
+        wait_for_cloud(page, code)
+        expect(indicator).to_contain_text(f'{code} · 1 / 3')
+        expect(map_image).to_have_attribute('src', map_url)
+    page.locator('[data-moment="overview"]').click()
+    wait_for_cloud(page, 'GPBK6727')
+
+    assert not errors, errors
     page.close()
-    direct.close()
+    motion = browser.new_page(viewport={'width': 1450, 'height': 1024})
+    motion.emulate_media(reduced_motion='no-preference')
+    motion.goto(args.url + '#puxador-1/pagina-1')
+    wait_for_cloud(motion, 'GPBK6717')
+    before, immediate, samples, destination = motion.evaluate('''async () => {
+      const position = () => viewer.scene.view.position.toArray();
+      const { storyboardMoments } = await import('./assets/storyboard-moments.js?v=bolinhas');
+      const destination = storyboardMoments.GPBK6717[0].position;
+      const before = position();
+      document.querySelector('[data-moment="0"]').click();
+      const immediate = position();
+      const samples = [];
+      const deadline = performance.now() + 6000;
+      while (performance.now() < deadline) {
+        await new Promise(requestAnimationFrame);
+        const sample = position();
+        samples.push(sample);
+        if (sample.every((x, index) => Math.abs(x - destination[index]) < 1e-6)) break;
+      }
+      return [before, immediate, samples, destination];
+    }''')
+    assert before == immediate
+    assert dist(samples[-1], destination) < 1e-6
+    assert any(dist(sample, before) > 1e-6 and dist(sample, destination) > 1e-6 for sample in samples)
+    expect(motion.locator('#moment-title')).to_have_text('Shopping Mix')
+    expect(motion.locator('#moment-caption')).not_to_be_empty()
+    motion.locator('[data-moment="overview"]').click()
+    expect(motion.locator('#moment-description')).to_be_hidden()
 
-    # A missing descriptor for one dataset must leave other stages usable.
+    motion.close()
     isolated = browser.new_page(viewport={'width': 1450, 'height': 1024})
     affected_url = '**/pointclouds/puxador-1/6718/static/6718.1_converted/cloud.js'
-    isolate_failure = lambda route: route.fulfill(status=404, body='Missing descriptor')
-    isolated.route(affected_url, isolate_failure)
-    isolated.goto(args.url + '#puxador-1/pagina-1')
-    isolated.wait_for_function('window.viewer?.scene.pointclouds.some(c=>c.visible && c.numVisiblePoints>0)')
-    assert isolated.evaluate('viewer.scene.pointclouds.every(c=>c.userData.datasetCode==="GPBK6717")')
+    isolated.route(affected_url, lambda route: route.fulfill(status=404, body='Missing descriptor'))
+    isolated.goto(args.url + '#puxador-1/pagina-2')
+    expect(isolated.locator('#viewer-status')).to_contain_text('Não foi possível carregar a nuvem GPBK6718', timeout=15000)
     isolated.locator('#page-next').click()
-    expect(isolated.locator('#viewer-status')).to_contain_text('Não foi possível carregar a nuvem GPBK6718')
-    isolated.locator('#page-next').click()
-    isolated.wait_for_function('viewer.scene.pointclouds.some(c=>c.visible && c.userData.datasetCode==="GPBK6719" && c.numVisiblePoints>0)', timeout=45000)
-    isolated.unroute(affected_url, isolate_failure)
+    wait_for_cloud(isolated, 'GPBK6719')
+    isolated.unroute(affected_url)
     isolated.locator('#page-previous').click()
-    isolated.wait_for_function('viewer.scene.pointclouds.filter(c=>c.visible && c.userData.datasetCode==="GPBK6718").length===7')
-    assert not errors, errors
-    print('PASS: 20 stages, linked clouds and maps, pending stages, free navigation, browser history, direct link and isolated 404/retry')
+    wait_for_cloud(isolated, 'GPBK6718')
+    print('PASS: 16 map stages, shared markers, independent clouds, camera transition, references, browser history and 404 retry')
     browser.close()

@@ -1,11 +1,14 @@
-import { guilhermeMoments } from './guilherme-moments.js';
-import { tiagoMoments } from './tiago-moments.js';
+import { storyboardMoments } from './storyboard-moments.js?v=bolinhas';
 import { installWheelInput } from './wheel-input.js';
-import { routePages } from './route-pages.js';
-import { peopleContent } from './people.js';
+import { routePages } from './route-pages.js?v=bolinhas';
+import { peopleContent } from './people.js?v=quem-puxa';
 import { pointClouds as routes } from './point-clouds.js?v=fusion-1-novas-nuvens';
 
 const menuButton = document.querySelector('.menu-button');
+const startButton = document.querySelector('.start-button');
+const helpButton = document.querySelector('.help-button');
+const navigationHelp = document.querySelector('#navigation-help');
+const introCopy = document.querySelector('#intro-copy');
 const startMenu = document.querySelector('#start-menu');
 const workspace = document.querySelector('#workspace');
 const people = [...document.querySelectorAll('[data-person]')];
@@ -15,6 +18,19 @@ const peopleMenu = document.querySelector('#people-menu');
 const status = document.querySelector('#viewer-status');
 const interactionButton = document.querySelector('#viewer-interaction');
 const viewerFrame = document.querySelector('.viewer-frame');
+const renderArea = document.querySelector('#potree_render_area');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const momentReference = document.querySelector('#moment-reference');
+const pageIndicator = document.querySelector('#page-indicator');
+const catalog = new Map(Object.values(routes).flat().map(dataset => [dataset.code, dataset]));
+const stages = Object.fromEntries(Object.entries(routePages).map(([person, pages]) => [
+  person,
+  pages.map(page => ({
+    map: page.map,
+    lead: page.clouds.find(code => catalog.get(code)?.sources?.length),
+    moments: page.clouds.flatMap(code => (storyboardMoments[code] ?? []).map(moment => ({ ...moment, code }))),
+  })),
+]));
 
 function setInteraction(active) {
   viewerFrame.classList.toggle('is-interacting', active);
@@ -37,32 +53,41 @@ const previousPage = document.querySelector('#page-previous');
 const nextPage = document.querySelector('#page-next');
 
 let selectedDataset;
+let selectedMoment;
+let cameraFrame;
+let cloudSwitchTimer;
+
+function stopCameraTransition() {
+  cancelAnimationFrame(cameraFrame);
+}
+
+function cancelCloudSwitch() {
+  clearTimeout(cloudSwitchTimer);
+  viewerFrame.classList.remove('is-switching-cloud');
+}
+
+renderArea.addEventListener('pointerdown', stopCameraTransition);
+renderArea.addEventListener('wheel', stopCameraTransition, { capture: true, passive: true });
+
+function currentStage() {
+  return stages[selectedPerson][currentPages.get(selectedPerson)];
+}
 
 function showSubpage(index, writeHistory = true) {
-  const count = routes[selectedPerson].length;
+  cancelCloudSwitch();
+  const count = stages[selectedPerson].length;
   index = Math.max(0, Math.min(count - 1, index));
   currentPages.set(selectedPerson, index);
-  const dataset = routes[selectedPerson][index];
-  const mapPage = routePages[selectedPerson][index];
-  selectedDataset = dataset?.code;
+  const stage = currentStage();
   const {name} = peopleContent[selectedPerson];
   const map = document.querySelector('#route-map');
-  map.hidden = !mapPage;
-  if (mapPage) {
-    map.src = mapPage.map;
-    map.alt = `Mapa do percurso de ${name}, página ${index + 1} de ${count}`;
-  }
-  const label = dataset ? ` · ${dataset.code}` : '';
-  document.querySelector('#page-indicator').textContent = `${name}${label} · ${index + 1} / ${count}`;
+  map.src = stage.map;
+  map.hidden = false;
+  map.alt = `Mapa do percurso de ${name}, etapa ${index + 1} de ${count}`;
   previousPage.disabled = index === 0;
   nextPage.disabled = index === count - 1;
-  setupMomentViews();
-  renderRoute();
-  if (dataset?.sources?.length) {
-    const record = clouds.get(selectedDataset);
-    if (record?.ready) frameSelectedClouds(record);
-    else loadViewer(dataset);
-  }
+  setupMomentViews(stage);
+  selectMoment(stage.lead || !stage.moments.length ? 'overview' : '0');
   const hash = `#puxador-${selectedPerson}/pagina-${index + 1}`;
   if (writeHistory && location.hash !== hash) history.pushState(null, '', hash);
 }
@@ -74,71 +99,78 @@ function visibleClouds(record) {
   return record.pointclouds.filter(cloud => cloud.visible);
 }
 
-function selectedMoments() {
-  if (selectedPerson === '1' && selectedDataset === 'GPBK6717') return guilhermeMoments;
-  if (selectedPerson === '3' && selectedDataset === 'GPBK6719') return tiagoMoments;
-  return null;
-}
-
 const momentsPanel = document.querySelector('#tiago-moments');
 const momentViews = document.querySelector('#moment-views');
 const momentDescription = document.querySelector('#moment-description');
-function setupMomentViews() {
+function setupMomentViews(stage) {
   momentViews.querySelectorAll('[data-moment]:not([data-moment="overview"])').forEach(button => button.remove());
-  for (const [index, moment] of (selectedMoments() ?? []).entries()) {
+  momentViews.querySelector('[data-moment="overview"]').hidden = !stage.lead;
+  for (const [index, moment] of stage.moments.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.moment = index;
-    button.textContent = `${index + 1}. ${moment.title}`;
+    button.textContent = `${moment.number}. ${moment.title}`;
     momentViews.append(button);
   }
-  updateMomentSelection('overview');
 }
 
-function updateMomentSelection(selection) {
+function selectMoment(selection, animateCamera = false) {
+  stopCameraTransition();
+  const stage = currentStage();
+  selectedMoment = stage.moments[selection];
+  selectedDataset = selectedMoment?.code ?? stage.lead;
   for (const button of momentViews.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.moment === selection));
   }
-  const moment = selectedMoments()?.[selection];
-  momentDescription.hidden = !moment;
-  if (moment) {
-    document.querySelector('#moment-title').textContent = moment.title;
-    document.querySelector('#moment-caption').textContent = moment.caption;
+  momentDescription.hidden = !selectedMoment;
+  if (selectedMoment) {
+    document.querySelector('#moment-title').textContent = selectedMoment.title;
+    document.querySelector('#moment-caption').textContent = selectedMoment.caption;
   }
+  momentReference.hidden = !selectedMoment?.reference;
+  if (selectedMoment?.reference) {
+    momentReference.src = selectedMoment.reference;
+    momentReference.alt = `Referência do storyboard: ${selectedMoment.title}`;
+  }
+  const label = selectedDataset ? ` · ${selectedDataset}` : '';
+  pageIndicator.textContent = `${peopleContent[selectedPerson].name}${label} · ${currentPages.get(selectedPerson) + 1} / ${stages[selectedPerson].length}`;
+  renderRoute();
+  const dataset = catalog.get(selectedDataset);
+  if (!dataset?.sources?.length) return;
+  const record = clouds.get(selectedDataset);
+  if (record?.ready) frameSelectedClouds(record, animateCamera);
+  else loadViewer(dataset);
 }
 
-function frameMomentsOverview(pointclouds) {
-  viewer.controls.stop();
-  viewer.controls.stopTweens?.();
-  const view = viewer.scene.view;
-  // Use Potree's initial orientation and fit the current canvas after hiding the caption.
-  view.yaw = Math.PI / 4;
-  view.pitch = -Math.PI / 4;
+function frameMomentsOverview(pointclouds, animate) {
+  const direction = viewer.scene.view.clone();
+  direction.yaw = Math.PI / 4;
+  direction.pitch = -Math.PI / 4;
   const sphere = viewer.getBoundingBox(pointclouds).getBoundingSphere(new three.Sphere());
   const aspect = viewerFrame.clientWidth / Math.max(1, viewerFrame.clientHeight);
-  const verticalHalfFov = viewer.scene.cameraP.fov * Math.PI / 360;
+  const verticalHalfFov = Math.PI / 6;
   const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * aspect);
   const distance = sphere.radius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
-  view.position.copy(sphere.center).addScaledVector(view.direction, -distance);
-  view.lookAt(sphere.center);
+  const position = sphere.center.clone().addScaledVector(direction.direction, -distance);
+  moveCameraTo(position, sphere.center, 60, animate);
 }
 
 momentViews.addEventListener('click', event => {
   const button = event.target.closest('[data-moment]');
-  const record = clouds.get(selectedDataset);
-  const moments = selectedMoments();
-  if (!button || !moments || !record?.ready) return;
+  if (!button) return;
   const selection = button.dataset.moment;
-  updateMomentSelection(selection);
-  if (selection === 'overview') {
-    frameMomentsOverview(visibleClouds(record));
-    return;
+  const stage = currentStage();
+  const nextCode = stage.moments[selection]?.code ?? stage.lead;
+  cancelCloudSwitch();
+  const crossCloud = nextCode !== selectedDataset && catalog.get(nextCode)?.sources?.length
+    && clouds.get(selectedDataset)?.ready && !reduceMotion.matches;
+  if (crossCloud) {
+    stopCameraTransition();
+    viewerFrame.classList.add('is-switching-cloud');
+    cloudSwitchTimer = setTimeout(() => selectMoment(selection), 180);
+  } else {
+    selectMoment(selection, nextCode === selectedDataset && !reduceMotion.matches);
   }
-  const {position, target} = moments[selection];
-  viewer.controls.stop();
-  viewer.controls.stopTweens?.();
-  viewer.scene.view.position.set(...position);
-  viewer.scene.view.lookAt(...target);
 });
 
 function syncCloudVisibility() {
@@ -150,17 +182,17 @@ function syncCloudVisibility() {
 }
 
 function renderRoute() {
-  const dataset = routes[selectedPerson][currentPages.get(selectedPerson)];
+  const dataset = catalog.get(selectedDataset);
   const available = Boolean(dataset?.sources?.length);
   const record = clouds.get(selectedDataset);
   const loaded = available && Boolean(record?.ready);
-  momentsPanel.hidden = !selectedMoments() || !loaded;
+  momentsPanel.hidden = !currentStage().moments.length;
   viewerFrame.classList.toggle('route-pending', !available);
   syncCloudVisibility();
   interactionButton.hidden = !loaded;
-  status.hidden = loaded;
+  status.hidden = loaded || Boolean(selectedMoment?.reference);
   status.textContent = !available
-    ? dataset ? `Nuvem ${dataset.code} aguardando importação.` : 'Esta etapa ainda não tem uma nuvem associada.'
+    ? 'Esta etapa tem mapa e relato.'
     : record?.error
       ? `Não foi possível carregar a nuvem ${dataset.code}. Volte a esta etapa para tentar novamente.`
       : 'Carregando o percurso…';
@@ -181,10 +213,56 @@ function frameCloud(pointclouds) {
   viewer.controls.stop();
 }
 
-function frameSelectedClouds(record) {
+function frameSelectedClouds(record, animateCamera = false) {
+  viewerFrame.classList.remove('is-switching-cloud');
+  if (selectedMoment?.position) {
+    const { position, target, fov, aspect: referenceAspect } = selectedMoment;
+    const aspect = viewerFrame.clientWidth / Math.max(1, viewerFrame.clientHeight);
+    const fit = Math.max(1, referenceAspect / aspect);
+    const adjustedFov = Math.min(95, 360 / Math.PI * Math.atan(Math.tan(fov * Math.PI / 360) * fit));
+    moveCameraTo(new three.Vector3(...position), new three.Vector3(...target), adjustedFov, animateCamera);
+    return;
+  }
   const pointclouds = visibleClouds(record);
-  if (selectedMoments()) frameMomentsOverview(pointclouds);
-  else if (pointclouds.length) frameCloud(pointclouds);
+  if (currentStage().moments.length) frameMomentsOverview(pointclouds, animateCamera);
+  else if (pointclouds.length) {
+    viewer.setFOV(60);
+    frameCloud(pointclouds);
+  }
+}
+
+function moveCameraTo(position, target, fov, animate) {
+  viewer.controls.stop();
+  viewer.controls.stopTweens?.();
+  const view = viewer.scene.view;
+  if (!animate) {
+    view.position.copy(position);
+    view.lookAt(target);
+    viewer.setFOV(fov);
+    return;
+  }
+
+  const start = view.clone();
+  start.position.copy(view.position);
+  const end = view.clone();
+  end.position.copy(position);
+  end.lookAt(target);
+  const difference = end.yaw - start.yaw;
+  const yaw = Math.atan2(Math.sin(difference), Math.cos(difference));
+  const startFov = viewer.getFOV();
+  let started;
+  const move = time => {
+    started ??= time;
+    const fraction = Math.min(1, (time - started) / 800);
+    const ease = fraction * fraction * (3 - 2 * fraction);
+    view.position.lerpVectors(start.position, end.position, ease);
+    view.yaw = start.yaw + yaw * ease;
+    view.pitch = start.pitch + (end.pitch - start.pitch) * ease;
+    view.radius = start.radius + (end.radius - start.radius) * ease;
+    viewer.setFOV(startFov + (fov - startFov) * ease);
+    if (fraction < 1) cameraFrame = requestAnimationFrame(move);
+  };
+  cameraFrame = requestAnimationFrame(move);
 }
 
 function openExperience(person, page = currentPages.get(person) ?? 0, writeHistory = true) {
@@ -212,21 +290,29 @@ function openExperience(person, page = currentPages.get(person) ?? 0, writeHisto
   setMenu(false);
 }
 
+function setHelp(open) {
+  navigationHelp.hidden = !open;
+  introCopy.hidden = open;
+  helpButton.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('help-open', open);
+}
+
 function setMenu(open) {
   menuExpanded = open;
   if (open) setInteraction(false);
   const welcome = !hasEntered;
+  if (open || !welcome) setHelp(false);
   document.body.classList.toggle('home-view', welcome);
   document.body.classList.toggle('menu-open', open || welcome);
   document.body.classList.toggle('menu-expanded', open);
   startMenu.hidden = !(open || welcome);
   peopleMenu.hidden = !open;
   homeContent.hidden = !welcome;
-  homeContent.inert = open;
   workspace.inert = open || welcome;
   menuButton.setAttribute('aria-expanded', String(open));
+  startButton.setAttribute('aria-expanded', String(open && welcome));
   if (open) (document.querySelector('[aria-current="true"]') || firstPerson).focus();
-  else menuButton.focus();
+  else (welcome ? startButton : menuButton).focus();
   window.dispatchEvent(new Event('resize'));
 }
 
@@ -287,6 +373,7 @@ function loadViewer(dataset) {
     } catch (error) {
       console.error(`Não foi possível carregar a nuvem ${code}:`, error);
       record.error = true;
+      if (selectedDataset === code) viewerFrame.classList.remove('is-switching-cloud');
       renderRoute();
     }
   })();
@@ -311,8 +398,16 @@ people.forEach(button => button.addEventListener('click', () => {
   openExperience(button.dataset.person);
 }));
 menuButton.addEventListener('click', () => setMenu(!menuExpanded));
-document.querySelector('.start-button').addEventListener('click', () => setMenu(true));
+startButton.addEventListener('click', () => setMenu(!menuExpanded));
+helpButton.addEventListener('click', () => {
+  if (menuExpanded) setMenu(false);
+  const open = navigationHelp.hidden;
+  setHelp(open);
+  if (open) navigationHelp.focus();
+});
 document.querySelector('#home-button').addEventListener('click', () => {
+  stopCameraTransition();
+  cancelCloudSwitch();
   hasEntered = false;
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   setInteraction(false);
@@ -320,13 +415,18 @@ document.querySelector('#home-button').addEventListener('click', () => {
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
-  if (menuExpanded || hasEntered) setMenu(!menuExpanded);
+  if (!navigationHelp.hidden) {
+    setHelp(false);
+    helpButton.focus();
+  } else if (menuExpanded || hasEntered) setMenu(!menuExpanded);
 });
 
 function restoreLocation() {
   const match = location.hash.match(/^#puxador-([1-4])\/pagina-([1-9]\d*)$/);
   if (!match) {
     if (!location.hash && hasEntered) {
+      stopCameraTransition();
+      cancelCloudSwitch();
       hasEntered = false;
       setInteraction(false);
       setMenu(false);
@@ -334,7 +434,7 @@ function restoreLocation() {
     return;
   }
   const person = match[1];
-  const page = Math.min(Number(match[2]) - 1, routes[person].length - 1);
+  const page = Math.min(Number(match[2]) - 1, stages[person].length - 1);
   if (hasEntered && selectedPerson === person) {
     if (currentPages.get(person) !== page) showSubpage(page, false);
     if (menuExpanded) setMenu(false);

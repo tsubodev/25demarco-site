@@ -11,8 +11,8 @@ export const peopleContent = {
     ]
   },
   "2": {
-    "name": "Emily",
-    "story": "Emilly tem 20 anos e trabalha junto com outros puxadores, formando uma rede de contatos. Quando precisava achar o nosso produto, ela recorria aos colegas, e não havia clima de competição entre eles. Trabalham independentemente do tempo: estava chovendo e, mesmo assim, queria continuar a busca do produto. Pareceu não estar há muito tempo na 25, pois não conhecia tão bem a localização das lojas. Mesmo sem termos comprado nada, ela passou o número de contato para que a procurássemos caso decidíssemos comprar com ela pelas lojas que a gente passou. Mostrou muitas opções de óticas, incluindo um modelos bem específicos de óculos de modelos que acreditávamos que não existia na 25, algo que nós surpreendeu no trajeto. As nossas conversas com ele foram mais direcionadas sobre o produto, gerando uma relação mais comercial entre nós.",
+    "name": "Mônica",
+    "story": "Mônica tem 20 anos e trabalha junto com outros puxadores, formando uma rede de contatos. Quando precisava achar o nosso produto, ela recorria aos colegas, e não havia clima de competição entre eles. Trabalham independentemente do tempo: estava chovendo e, mesmo assim, queria continuar a busca do produto. Pareceu não estar há muito tempo na 25, pois não conhecia tão bem a localização das lojas. Mesmo sem termos comprado nada, ela passou o número de contato para que a procurássemos caso decidíssemos comprar com ela pelas lojas que a gente passou. Mostrou muitas opções de óticas, incluindo um modelos bem específicos de óculos de modelos que acreditávamos que não existia na 25, algo que nós surpreendeu no trajeto. As nossas conversas com ela foram mais direcionadas sobre o produto, gerando uma relação mais comercial entre nós.",
     "map": "assets/layout/map-2.webp",
     "photos": [
       "assets/layout/person-2-1.webp",
@@ -22,8 +22,8 @@ export const peopleContent = {
     ]
   },
   "3": {
-    "name": "Tiago",
-    "story": "Tiago é de Maceió e trabalha na 25 de Março todos os dias. Parecia conhecer muito bem o lugar, dando a impressão de estar ali há bastante tempo. Antes de falarmos com ele, já tínhamos tentado encontrar nosso produto desejado com outro puxador, mas sem sucesso. o primeiro nós informou que haveria apenas uma loja que poderíamos achar a camisa, mas o Tiago nos mostrou outra possibilidade de compra, mesmo que no fim não encontramos o produto. O produto buscado era uma camisa de futebol do Cabo Verde e no início achávamos que ia ser simples encontrá lo, mas no fim parecia ser ter pouca variedade de times internacionais, e muitos modelos para os times nacionais.",
+    "name": "João",
+    "story": "João é de Maceió e trabalha na 25 de Março todos os dias. Parecia conhecer muito bem o lugar, dando a impressão de estar ali há bastante tempo. Antes de falarmos com ele, já tínhamos tentado encontrar nosso produto desejado com outro puxador, mas sem sucesso. o primeiro nós informou que haveria apenas uma loja que poderíamos achar a camisa, mas o João nos mostrou outra possibilidade de compra, mesmo que no fim não encontramos o produto. O produto buscado era uma camisa de futebol do Cabo Verde e no início achávamos que ia ser simples encontrá lo, mas no fim parecia ser ter pouca variedade de times internacionais, e muitos modelos para os times nacionais.",
     "map": "assets/layout/map-3.webp",
     "photos": [
       "assets/layout/person-3-1.webp",
@@ -33,8 +33,8 @@ export const peopleContent = {
     ]
   },
   "4": {
-    "name": "Benne",
-    "story": "Benne é da Nigéria e está há cinco anos no Brasil. Começou trabalhando com joias nas lojas da 25 de Março e hoje atua como puxador. Sentimos que ele estava em desvantagem por causa da grande barreira linguística, mas ele sabia muito bem onde encontrar os produtos, nos levando até para uma loja de um amigo seu, que tinha muitas opções de “dupes” .Foi o único que nos encaminhou para fora do eixo principal da 25, nos levando para rua comendador abdo schahin, onde inclusive tinha mais opções de peças falsas de grifes. O trajeto de Benne foi marcado por uma loja que ficava no piso superior, saindo de um plano público para um espaço mais fechado, sem grande conexão com a rua, algo que se parece mais incomum dentro das rotas dos puxadores.",
+    "name": "Chidi",
+    "story": "Chidi é da Nigéria e está há cinco anos no Brasil. Começou trabalhando com joias nas lojas da 25 de Março e hoje atua como puxador. Sentimos que ele estava em desvantagem por causa da grande barreira linguística, mas ele sabia muito bem onde encontrar os produtos, nos levando até para uma loja de um amigo seu, que tinha muitas opções de “dupes” .Foi o único que nos encaminhou para fora do eixo principal da 25, nos levando para rua comendador abdo schahin, onde inclusive tinha mais opções de peças falsas de grifes. O trajeto de Chidi foi marcado por uma loja que ficava no piso superior, saindo de um plano público para um espaço mais fechado, sem grande conexão com a rua, algo que se parece mais incomum dentro das rotas dos puxadores.",
     "map": "assets/layout/map-4.webp",
     "photos": [
       "assets/layout/person-4-1.webp",
