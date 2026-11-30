@@ -77,7 +77,7 @@ with sync_playwright() as p:
                 assert names == ['6717 / 6717.11', '6717 / 6717.12', '6717 / 6717.2']
             if person == '4':
                 assert all(n.startswith('6735 / ') for n in names)
-        assert page.evaluate('viewer.scene.pointclouds.length') == 60
+        page.wait_for_function('viewer.scene.pointclouds.length === 65', timeout=45000)
         assert not errors and not failures,(errors,failures)
         print(f'PASS: {width}px, 12 segments in one viewer, original origins preserved; 1/2/3/4 switching without duplicates',flush=True)
         print('Rendered segment points:', {c['name']:c['points'] for c in state},flush=True)

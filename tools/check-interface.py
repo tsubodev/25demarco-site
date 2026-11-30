@@ -96,7 +96,7 @@ with sync_playwright() as p:
    assert all(name.startswith(f'{code} / ') for name in visible)
    assert page.locator('#viewer-status').is_hidden()
    assert page.locator('#tiago-moments').is_visible()
-  assert page.evaluate('viewer.scene.pointclouds.length') == 36
+  page.wait_for_function('viewer.scene.pointclouds.length === 41', timeout=45000)
   print('PASS: Fusion 1 assignments and cached clouds',width,flush=True)
   page.keyboard.press('Escape');assert page.locator('#start-menu').is_visible()
   page.keyboard.press('Escape');assert not page.locator('#start-menu').is_visible()

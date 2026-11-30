@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.wait_for_function('window.viewer?.scene.pointclouds.filter(c=>c.visible).length === 17',timeout=45000)
         page.wait_for_function('viewer.scene.pointclouds.reduce((n,c)=>n+c.numVisiblePoints,0)>0',timeout=45000)
         page.wait_for_timeout(1500)
-        state = page.evaluate('''() => viewer.scene.pointclouds.map(c=>({name:c.name,position:c.position.toArray(),quaternion:c.quaternion.toArray(),visible:c.visible,points:c.numVisiblePoints,size:c.material.size,adaptive:c.material.pointSizeType===Potree.PointSizeType.ADAPTIVE,circle:c.material.shape===Potree.PointShape.CIRCLE}))''')
+        state = page.evaluate('''() => viewer.scene.pointclouds.filter(c=>c.visible).map(c=>({name:c.name,position:c.position.toArray(),quaternion:c.quaternion.toArray(),visible:c.visible,points:c.numVisiblePoints,size:c.material.size,adaptive:c.material.pointSizeType===Potree.PointSizeType.ADAPTIVE,circle:c.material.shape===Potree.PointShape.CIRCLE}))''')
         assert {c['name'] for c in state} == set(expected)
         for cloud in state:
             x,y,z = expected[cloud['name']]['boundingBox']['min']
@@ -49,7 +49,7 @@ with sync_playwright() as p:
                 assert names == ['6717 / 6717.11', '6717 / 6717.12', '6717 / 6717.2']
             if person == '4':
                 assert all(n.startswith('6735 / ') for n in names)
-        assert page.evaluate('viewer.scene.pointclouds.length') == 36
+        page.wait_for_function('viewer.scene.pointclouds.length === 41', timeout=45000)
         assert not errors and not failures,(errors,failures)
         print(f'PASS: {width}px, 17 segments in one viewer, shared +45Y, +90X, -5Y world rotation verified; 1/2/3/4 switching without duplicates',flush=True)
         print('Rendered segment points:', {c['name']:c['points'] for c in state},flush=True)

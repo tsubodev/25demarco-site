@@ -1,8 +1,8 @@
-import { storyboardMoments } from './storyboard-moments.js?v=bolinhas';
+import { storyboardMoments } from './storyboard-moments.js?v=chidi-6733-6734';
 import { installWheelInput } from './wheel-input.js';
 import { routePages } from './route-pages.js?v=bolinhas';
 import { peopleContent } from './people.js?v=quem-puxa';
-import { pointClouds as routes } from './point-clouds.js?v=fusion-1-novas-nuvens';
+import { pointClouds as routes } from './point-clouds.js?v=chidi-6733-6734';
 
 const menuButton = document.querySelector('.menu-button');
 const startButton = document.querySelector('.start-button');
@@ -127,11 +127,6 @@ function selectMoment(selection, animateCamera = false) {
     document.querySelector('#moment-title').textContent = selectedMoment.title;
     document.querySelector('#moment-caption').textContent = selectedMoment.caption;
   }
-  momentReference.hidden = !selectedMoment?.reference;
-  if (selectedMoment?.reference) {
-    momentReference.src = selectedMoment.reference;
-    momentReference.alt = `Referência do storyboard: ${selectedMoment.title}`;
-  }
   const label = selectedDataset ? ` · ${selectedDataset}` : '';
   pageIndicator.textContent = `${peopleContent[selectedPerson].name}${label} · ${currentPages.get(selectedPerson) + 1} / ${stages[selectedPerson].length}`;
   renderRoute();
@@ -186,15 +181,21 @@ function renderRoute() {
   const available = Boolean(dataset?.sources?.length);
   const record = clouds.get(selectedDataset);
   const loaded = available && Boolean(record?.ready);
+  const showReference = Boolean(selectedMoment?.reference && (!available || record?.error));
+  if (showReference) {
+    momentReference.src = selectedMoment.reference;
+    momentReference.alt = `Referência do storyboard: ${selectedMoment.title}`;
+  }
+  momentReference.hidden = !showReference;
   momentsPanel.hidden = !currentStage().moments.length;
   viewerFrame.classList.toggle('route-pending', !available);
   syncCloudVisibility();
   interactionButton.hidden = !loaded;
-  status.hidden = loaded || Boolean(selectedMoment?.reference);
+  status.hidden = loaded || (!available && showReference);
   status.textContent = !available
     ? 'Esta etapa tem mapa e relato.'
     : record?.error
-      ? `Não foi possível carregar a nuvem ${dataset.code}. Volte a esta etapa para tentar novamente.`
+      ? `Não foi possível carregar a nuvem ${dataset.code}. Selecione o ângulo ou reabra esta etapa para tentar novamente.`
       : 'Carregando o percurso…';
 }
 

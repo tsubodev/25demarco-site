@@ -17,7 +17,7 @@ stages = {
           ('6722', 2), ('6723', 3), ('6724', 3), ('6725', 3)],
     '2': [('6727', 5), (None, 0), (None, 0)],
     '3': [('6732', 4)],
-    '4': [(None, 5), ('6735', 5), ('6736', 6)],
+    '4': [('6733', 5), ('6735', 5), ('6736', 6)],
 }
 
 
@@ -63,14 +63,7 @@ with sync_playwright() as p:
                 expect(page.locator('#moment-description')).to_be_hidden()
             else:
                 assert page.evaluate('!window.viewer || viewer.scene.pointclouds.every(c => !c.visible)')
-                if count:
-                    expect(reference).to_be_visible()
-                    for moment in moment_buttons.all():
-                        moment.click()
-                        expect(moment).to_have_attribute('aria-pressed', 'true')
-                        page.wait_for_function('document.querySelector("#moment-reference").naturalWidth > 0')
-                else:
-                    expect(page.locator('#viewer-status')).to_contain_text('Esta etapa tem mapa e relato.')
+                expect(page.locator('#viewer-status')).to_contain_text('Esta etapa tem mapa e relato.')
             if step < len(steps):
                 next_page.click()
         expect(next_page).to_be_disabled()
@@ -100,6 +93,18 @@ with sync_playwright() as p:
     page.locator('[data-moment="overview"]').click()
     wait_for_cloud(page, 'GPBK6727')
 
+    page.goto(args.url + '#puxador-4/pagina-1')
+    wait_for_cloud(page, 'GPBK6733')
+    map_url = map_image.get_attribute('src')
+    for index, code in enumerate(('GPBK6733',) + ('GPBK6734',) * 4):
+        moment = moment_buttons.nth(index)
+        moment.click()
+        wait_for_cloud(page, code)
+        expect(moment).to_have_attribute('aria-pressed', 'true')
+        expect(reference).to_be_hidden()
+        expect(map_image).to_have_attribute('src', map_url)
+        expect(indicator).to_contain_text(f'{code} · 1 / 3')
+
     assert not errors, errors
     page.close()
     motion = browser.new_page(viewport={'width': 1450, 'height': 1024})
@@ -108,7 +113,7 @@ with sync_playwright() as p:
     wait_for_cloud(motion, 'GPBK6717')
     before, immediate, samples, destination = motion.evaluate('''async () => {
       const position = () => viewer.scene.view.position.toArray();
-      const { storyboardMoments } = await import('./assets/storyboard-moments.js?v=bolinhas');
+      const { storyboardMoments } = await import('./assets/storyboard-moments.js?v=chidi-6733-6734');
       const destination = storyboardMoments.GPBK6717[0].position;
       const before = position();
       document.querySelector('[data-moment="0"]').click();

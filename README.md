@@ -49,13 +49,13 @@ O catálogo [Fusion 1](assets/cloud-catalog.json) registra a ordem das colunas d
 | 1 · Guilherme | GPBK6717 (3 trechos), GPBK6718 (7), GPBK6719 (12), GPBK6720 (5), GPBK6722 (7), GPBK6723 (11), GPBK6724 (23), GPBK6725 (25) | GPBK6721, GPBK6726 |
 | 2 · Mônica | GPBK6727 (11 trechos), GPBK6728 (6), GPBK6729 (5) | GB016730, GPBK6730 |
 | 3 · João | GPBK6732 (5 trechos) | — |
-| 4 · Chidi | GPBK6735 (17 trechos), GPBK6736 (25) | GPBK6733, GPBK6734 |
+| 4 · Chidi | GPBK6733 (5 trechos), GPBK6734 (9), GPBK6735 (17), GPBK6736 (25) | — |
 
 Ao importar uma nuvem, use `pointclouds/puxador-<número>/<código>/original/` para os arquivos recebidos. Para uma cópia de exibição hospedada no Pages, use `static/` no mesmo conjunto e cadastre o `cloud.js` de cada segmento em `sources` com os campos `url` e `name`. O empacotamento inclui as pastas desses descritores.
 
 Para os conjuntos Potree 2.0 carregados diretamente do GitHub, cadastre em `sources` os caminhos locais dos `metadata.json` e adicione `rawBase` ao conjunto. Essa URL deve apontar para o diretório que contém os mesmos segmentos em um commit fixo do repositório, com barra final. O navegador solicita apenas os intervalos de bytes necessários, e o empacotamento do Pages deixa esses binários no GitHub. A primeira etapa de Mônica usa o código GPBK6727, conforme o nome dos arquivos recebidos.
 
-As bolinhas sem visualização 3D continuam acessíveis com mapa, relato e fotos. A primeira etapa de Chidi também apresenta as referências do storyboard.
+As bolinhas sem visualização 3D continuam acessíveis com mapa, relato e fotos.
 
 Para preparar novos datasets no mesmo formato estático, preservando os originais:
 
@@ -131,7 +131,7 @@ Após os +45° em Y, o conjunto 6735 recebe **+90° em X mundial**, anti-horári
 
 A barra **Anterior / Próxima** segue as bolinhas dos mapas de `assets/route-pages.js`. Guilherme tem 9 etapas, Mônica tem 3, João tem 1 e Chidi tem 3. Links como `#puxador-4/pagina-2` abrem uma etapa diretamente. O histórico do navegador também restaura a etapa correspondente.
 
-**Momentos do percurso** apresenta os ângulos e as legendas do storyboard. As 45 vistas 3D estão em `assets/storyboard-moments.js` e usam as coordenadas de exibição de cada nuvem. A primeira etapa de Mônica reúne 6727, 6728 e 6729, com uma nuvem por vez conforme o ângulo selecionado. A primeira etapa de Chidi mostra cinco imagens de referência. A segunda e a terceira exibem 6735 e 6736. Os demais mapas sem nuvem mostram o relato e as fotos.
+**Momentos do percurso** apresenta os ângulos e as legendas do storyboard. As 50 vistas 3D estão em `assets/storyboard-moments.js` e usam as coordenadas de exibição de cada nuvem. A primeira etapa de Mônica reúne 6727, 6728 e 6729, com uma nuvem por vez conforme o ângulo selecionado. Na primeira etapa de Chidi, o ângulo 1 exibe a 6733 e os ângulos 2 a 5 exibem a 6734. Se o carregamento desses ângulos falhar, o site exibe a imagem de referência correspondente. A segunda e a terceira etapas exibem 6735 e 6736.
 
 A câmera percorre uma transição interpolada entre vistas da mesma nuvem. Ao trocar de nuvem, o visualizador desvanece a cena anterior e revela a nova enquadrada. A preferência de movimento reduzido desativa essas transições.
 

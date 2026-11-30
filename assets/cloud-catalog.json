@@ -566,10 +566,72 @@
   ],
   "4": [
     {
-      "code": "GPBK6733"
+      "code": "GPBK6733",
+      "rawBase": "https://raw.githubusercontent.com/tsubodev/25demarco-site/ae5786de23ce4d9aefeb8e47a1b942a51fa683a1/pointclouds/6733/",
+      "sources": [
+        {
+          "url": "pointclouds/puxador-4/6733/original/6733.1_converted/metadata.json",
+          "name": "6733 / 6733.1"
+        },
+        {
+          "url": "pointclouds/puxador-4/6733/original/6733.2_converted/metadata.json",
+          "name": "6733 / 6733.2"
+        },
+        {
+          "url": "pointclouds/puxador-4/6733/original/6733.3_converted/metadata.json",
+          "name": "6733 / 6733.3"
+        },
+        {
+          "url": "pointclouds/puxador-4/6733/original/6733.4_converted/metadata.json",
+          "name": "6733 / 6733.4"
+        },
+        {
+          "url": "pointclouds/puxador-4/6733/original/6733.5_converted/metadata.json",
+          "name": "6733 / 6733.5"
+        }
+      ]
     },
     {
-      "code": "GPBK6734"
+      "code": "GPBK6734",
+      "rawBase": "https://raw.githubusercontent.com/tsubodev/25demarco-site/ae5786de23ce4d9aefeb8e47a1b942a51fa683a1/pointclouds/6734/",
+      "sources": [
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.1_converted/metadata.json",
+          "name": "6734 / 6734.1"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.2_converted/metadata.json",
+          "name": "6734 / 6734.2"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.3_converted/metadata.json",
+          "name": "6734 / 6734.3"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.4_converted/metadata.json",
+          "name": "6734 / 6734.4"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.5_converted/metadata.json",
+          "name": "6734 / 6734.5"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.6_converted/metadata.json",
+          "name": "6734 / 6734.6"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.7_converted/metadata.json",
+          "name": "6734 / 6734.7"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.8_converted/metadata.json",
+          "name": "6734 / 6734.8"
+        },
+        {
+          "url": "pointclouds/puxador-4/6734/original/6734.9_converted/metadata.json",
+          "name": "6734 / 6734.9"
+        }
+      ]
     },
     {
       "code": "GPBK6735",
