@@ -1,4 +1,4 @@
-"""Check map stages, camera moments, and cloud transitions in Chromium."""
+"""Check map stages, camera moments and Chidi's opening cloud in Chromium."""
 import argparse
 import json
 from math import dist
@@ -15,7 +15,7 @@ datasets = {dataset['code']: dataset.get('sources', []) for person in catalog.va
 stages = {
     '1': [('6717', 4), ('6718', 4), ('6719', 5), ('6720', 1), (None, 0),
           ('6722', 2), ('6723', 3), ('6724', 3), ('6725', 3)],
-    '2': [('6727', 5), (None, 0), (None, 0)],
+    '2': [('6727', 2), ('6728', 2), ('6729', 1)],
     '3': [('6732', 4)],
     '4': [('6733', 5), ('6735', 5), ('6736', 6)],
 }
@@ -60,7 +60,11 @@ with sync_playwright() as p:
             expect(moment_buttons).to_have_count(count)
             if code:
                 wait_for_cloud(page, f'GPBK{code}')
-                expect(page.locator('#moment-description')).to_be_hidden()
+                if code == '6733':
+                    expect(moment_buttons.first).to_have_attribute('aria-pressed', 'true')
+                    expect(page.locator('#moment-title')).to_have_text('Encontro com Chidi')
+                else:
+                    expect(page.locator('#moment-description')).to_be_hidden()
             else:
                 assert page.evaluate('!window.viewer || viewer.scene.pointclouds.every(c => !c.visible)')
                 expect(page.locator('#viewer-status')).to_contain_text('Esta etapa tem mapa e relato.')
@@ -78,32 +82,37 @@ with sync_playwright() as p:
     page.go_forward()
     expect(indicator).to_contain_text('GPBK6735 · 2 / 3')
 
-    page.goto(args.url + '#puxador-2/pagina-1')
-    wait_for_cloud(page, 'GPBK6727')
-    map_url = map_image.get_attribute('src')
-    page.emulate_media(reduced_motion='no-preference')
-    for index, code in ((0, 'GPBK6727'), (2, 'GPBK6728'), (4, 'GPBK6729')):
-        if index:
-            assert moment_buttons.nth(index).evaluate('button => { button.click(); return document.querySelector(".viewer-frame").classList.contains("is-switching-cloud"); }')
-        else:
-            moment_buttons.nth(index).click()
-        wait_for_cloud(page, code)
-        expect(indicator).to_contain_text(f'{code} · 1 / 3')
-        expect(map_image).to_have_attribute('src', map_url)
-    page.locator('[data-moment="overview"]').click()
-    wait_for_cloud(page, 'GPBK6727')
-
-    page.goto(args.url + '#puxador-4/pagina-1')
-    wait_for_cloud(page, 'GPBK6733')
-    map_url = map_image.get_attribute('src')
-    for index, code in enumerate(('GPBK6733',) + ('GPBK6734',) * 4):
-        moment = moment_buttons.nth(index)
-        moment.click()
-        wait_for_cloud(page, code)
-        expect(moment).to_have_attribute('aria-pressed', 'true')
-        expect(reference).to_be_hidden()
-        expect(map_image).to_have_attribute('src', map_url)
-        expect(indicator).to_contain_text(f'{code} · 1 / 3')
+    for person in ('2', '4'):
+        pages = stages[person]
+        map_urls = set()
+        page.goto(args.url + f'#puxador-{person}/pagina-1')
+        for index, (code, _) in enumerate(pages, start=1):
+            code = f'GPBK{code}'
+            wait_for_cloud(page, code)
+            map_url = map_image.get_attribute('src')
+            assert map_url not in map_urls
+            map_urls.add(map_url)
+            for angle, moment in enumerate(moment_buttons.all()):
+                if code == 'GPBK6733' and angle == 1:
+                    page.emulate_media(reduced_motion='no-preference')
+                    assert moment.evaluate('button => { button.click(); return document.querySelector(".viewer-frame").classList.contains("is-switching-cloud"); }')
+                    page.emulate_media(reduced_motion='reduce')
+                else:
+                    moment.click()
+                angle_code = 'GPBK6734' if code == 'GPBK6733' and angle > 0 else code
+                wait_for_cloud(page, angle_code)
+                expect(moment).to_have_attribute('aria-pressed', 'true')
+                expect(reference).to_be_hidden()
+                expect(map_image).to_have_attribute('src', map_url)
+                expect(indicator).to_contain_text(f'{angle_code} · {index} / {len(pages)}')
+            if code == 'GPBK6733':
+                page.locator('[data-moment="overview"]').click()
+                wait_for_cloud(page, 'GPBK6734')
+                moment_buttons.first.click()
+                wait_for_cloud(page, 'GPBK6733')
+                expect(indicator).to_contain_text('GPBK6733 · 1 / 3')
+            if index < len(pages):
+                next_page.click()
 
     assert not errors, errors
     page.close()
@@ -147,5 +156,5 @@ with sync_playwright() as p:
     isolated.unroute(affected_url)
     isolated.locator('#page-previous').click()
     wait_for_cloud(isolated, 'GPBK6718')
-    print('PASS: 16 map stages, shared markers, independent clouds, camera transition, references, browser history and 404 retry')
+    print('PASS: 16 map stages, Chidi opening cloud, independent stages for Mônica, camera transition, history and 404 retry')
     browser.close()

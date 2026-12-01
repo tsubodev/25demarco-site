@@ -1,6 +1,6 @@
 import { storyboardMoments } from './storyboard-moments.js?v=chidi-6733-6734';
 import { installWheelInput } from './wheel-input.js';
-import { routePages } from './route-pages.js?v=bolinhas';
+import { routePages } from './route-pages.js?v=etapas-por-nuvem';
 import { peopleContent } from './people.js?v=quem-puxa';
 import { pointClouds as routes } from './point-clouds.js?v=chidi-6733-6734';
 
@@ -27,8 +27,10 @@ const stages = Object.fromEntries(Object.entries(routePages).map(([person, pages
   person,
   pages.map(page => ({
     map: page.map,
-    lead: page.clouds.find(code => catalog.get(code)?.sources?.length),
-    moments: page.clouds.flatMap(code => (storyboardMoments[code] ?? []).map(moment => ({ ...moment, code }))),
+    cloud: page.cloud,
+    openingCloud: page.openingCloud,
+    moments: [page.openingCloud, page.cloud].flatMap(code =>
+      (storyboardMoments[code] ?? []).map(moment => ({ ...moment, code }))),
   })),
 ]));
 
@@ -87,7 +89,7 @@ function showSubpage(index, writeHistory = true) {
   previousPage.disabled = index === 0;
   nextPage.disabled = index === count - 1;
   setupMomentViews(stage);
-  selectMoment(stage.lead || !stage.moments.length ? 'overview' : '0');
+  selectMoment(stage.openingCloud ? '0' : 'overview');
   const hash = `#puxador-${selectedPerson}/pagina-${index + 1}`;
   if (writeHistory && location.hash !== hash) history.pushState(null, '', hash);
 }
@@ -104,7 +106,6 @@ const momentViews = document.querySelector('#moment-views');
 const momentDescription = document.querySelector('#moment-description');
 function setupMomentViews(stage) {
   momentViews.querySelectorAll('[data-moment]:not([data-moment="overview"])').forEach(button => button.remove());
-  momentViews.querySelector('[data-moment="overview"]').hidden = !stage.lead;
   for (const [index, moment] of stage.moments.entries()) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -118,7 +119,7 @@ function selectMoment(selection, animateCamera = false) {
   stopCameraTransition();
   const stage = currentStage();
   selectedMoment = stage.moments[selection];
-  selectedDataset = selectedMoment?.code ?? stage.lead;
+  selectedDataset = selectedMoment?.code ?? stage.cloud;
   for (const button of momentViews.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.moment === selection));
   }
@@ -155,16 +156,15 @@ momentViews.addEventListener('click', event => {
   if (!button) return;
   const selection = button.dataset.moment;
   const stage = currentStage();
-  const nextCode = stage.moments[selection]?.code ?? stage.lead;
+  const nextCode = stage.moments[selection]?.code ?? stage.cloud;
   cancelCloudSwitch();
-  const crossCloud = nextCode !== selectedDataset && catalog.get(nextCode)?.sources?.length
-    && clouds.get(selectedDataset)?.ready && !reduceMotion.matches;
-  if (crossCloud) {
+  const changeCloud = nextCode !== selectedDataset;
+  if (changeCloud && clouds.get(selectedDataset)?.ready && !reduceMotion.matches) {
     stopCameraTransition();
     viewerFrame.classList.add('is-switching-cloud');
     cloudSwitchTimer = setTimeout(() => selectMoment(selection), 180);
   } else {
-    selectMoment(selection, nextCode === selectedDataset && !reduceMotion.matches);
+    selectMoment(selection, !changeCloud && !reduceMotion.matches);
   }
 });
 

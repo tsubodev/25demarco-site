@@ -36,9 +36,9 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 31.8vw);
+  grid-template-columns: minmax(0, 1fr) minmax(calc(300px + var(--edge)), calc(31.8vw + var(--edge)));
   gap: 2vw;
-  padding: 0 var(--edge);
+  padding-inline-start: var(--edge);
   height: calc(100dvh - var(--header-height));
 }
 .viewer-column { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -80,7 +80,7 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
 #moment-description { margin-top: 12px; }
 #moment-caption { margin: 0; font-size: clamp(13px, 1vw, 16px); line-height: 1.5; }
 
-.story-panel { min-width: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 0 26px; }
+.story-panel { min-width: 0; overflow-y: auto; scrollbar-width: thin; padding: 0 var(--edge) 26px 0; }
 #person-heading { margin: 0 0 clamp(10px, 1.25vw, 22px); text-align: right; font-size: clamp(16px, 1.96vw, 33px); line-height: 1.2; }
 .route-map { width: 100%; height: auto; display: block; }
 .story-copy { margin: clamp(16px, 1.55vw, 28px) 0; font-size: clamp(12px, .84vw, 16px); line-height: 1.7; text-align: justify; hyphens: auto; }
@@ -139,7 +139,7 @@ body:not(.home-view).menu-expanded .story-panel { opacity: .35; }
   .site-header { gap: 12px; }
   .site-title { max-width: 52%; }
   .site-title, .menu-button { font-size: 14px; }
-  .workspace { height: auto; display: flex; flex-direction: column; padding-bottom: 32px; gap: 24px; }
+  .workspace { height: auto; display: flex; flex-direction: column; padding: 0 var(--edge) 32px; gap: 24px; }
   .viewer-frame { height: 54dvh; min-height: 300px; flex: none; }
   .viewer-frame:not(.is-interacting) #potree_render_area { pointer-events: none; }
   .viewer-frame:not(.is-interacting) { touch-action: pan-y; }
@@ -147,7 +147,7 @@ body:not(.home-view).menu-expanded .story-panel { opacity: .35; }
   .viewer-interaction { display: block; position: absolute; top: 56px; right: 0; z-index: 3; background: var(--purple); border: 1px solid var(--line); padding: 10px; font-size: 11px; }
   .page-navigation { gap: 3px; }
   .page-navigation button, #page-indicator { font-size: 12px; }
-  .story-panel { overflow: visible; }
+  .story-panel { overflow: visible; padding-inline-end: 0; }
   #person-heading { font-size: 18px; }
   .story-copy { font-size: 14px; line-height: 1.55; }
   .photo-column { gap: 12px; }

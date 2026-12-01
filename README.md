@@ -129,11 +129,11 @@ Após os +45° em Y, o conjunto 6735 recebe **+90° em X mundial**, anti-horári
 
 ## Etapas dos puxadores
 
-A barra **Anterior / Próxima** segue as bolinhas dos mapas de `assets/route-pages.js`. Guilherme tem 9 etapas, Mônica tem 3, João tem 1 e Chidi tem 3. Links como `#puxador-4/pagina-2` abrem uma etapa diretamente. O histórico do navegador também restaura a etapa correspondente.
+A barra **Anterior / Próxima** segue as etapas de `assets/route-pages.js`. Guilherme tem 9 etapas, Mônica tem 3, João tem 1 e Chidi tem 3. Links como `#puxador-4/pagina-2` abrem uma etapa diretamente. O histórico do navegador também restaura a etapa correspondente.
 
-**Momentos do percurso** apresenta os ângulos e as legendas do storyboard. As 50 vistas 3D estão em `assets/storyboard-moments.js` e usam as coordenadas de exibição de cada nuvem. A primeira etapa de Mônica reúne 6727, 6728 e 6729, com uma nuvem por vez conforme o ângulo selecionado. Na primeira etapa de Chidi, o ângulo 1 exibe a 6733 e os ângulos 2 a 5 exibem a 6734. Se o carregamento desses ângulos falhar, o site exibe a imagem de referência correspondente. A segunda e a terceira etapas exibem 6735 e 6736.
+**Momentos do percurso** apresenta os ângulos e as legendas da etapa. As 50 vistas 3D estão em `assets/storyboard-moments.js` e usam as coordenadas de exibição de cada nuvem. As etapas de Mônica exibem 6727, 6728 e 6729, nessa ordem. A primeira etapa de Chidi abre no ângulo 1 da 6733. Os ângulos 2 a 5 e a vista geral exibem a 6734 com o mesmo mapa. Se o carregamento falhar em um desses ângulos, o site exibe a imagem de referência correspondente. A segunda e a terceira etapas exibem 6735 e 6736.
 
-A câmera percorre uma transição interpolada entre vistas da mesma nuvem. Ao trocar de nuvem, o visualizador desvanece a cena anterior e revela a nova enquadrada. A preferência de movimento reduzido desativa essas transições.
+A câmera faz uma transição suave entre as vistas da mesma nuvem. Na primeira etapa de Chidi, a troca entre 6733 e 6734 usa um desvanecimento. A preferência de movimento reduzido desativa a animação.
 
 ```sh
 python3 tools/check-subpages.py --url http://127.0.0.1:8000/

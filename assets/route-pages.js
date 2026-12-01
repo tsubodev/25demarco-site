@@ -1,104 +1,75 @@
-// Each map marker defines one stage, with zero or more storyboard clouds.
+// Each stage has a map. An opening cloud can supply the first angle.
 export const routePages = {
   "1": [
     {
       "map": "assets/layout/map-1.webp",
-      "clouds": [
-        "GPBK6717"
-      ]
+      "cloud": "GPBK6717"
     },
     {
       "map": "assets/layout/steps/person-1-page-2.webp",
-      "clouds": [
-        "GPBK6718"
-      ]
+      "cloud": "GPBK6718"
     },
     {
       "map": "assets/layout/steps/person-1-page-3.webp",
-      "clouds": [
-        "GPBK6719"
-      ]
+      "cloud": "GPBK6719"
     },
     {
       "map": "assets/layout/steps/person-1-page-4.webp",
-      "clouds": [
-        "GPBK6720"
-      ]
+      "cloud": "GPBK6720"
     },
     {
-      "map": "assets/layout/steps/person-1-page-5.webp",
-      "clouds": []
+      "map": "assets/layout/steps/person-1-page-5.webp"
     },
     {
       "map": "assets/layout/steps/person-1-page-6.webp",
-      "clouds": [
-        "GPBK6722"
-      ]
+      "cloud": "GPBK6722"
     },
     {
       "map": "assets/layout/steps/person-1-page-7.webp",
-      "clouds": [
-        "GPBK6723"
-      ]
+      "cloud": "GPBK6723"
     },
     {
       "map": "assets/layout/steps/person-1-page-8.webp",
-      "clouds": [
-        "GPBK6724"
-      ]
+      "cloud": "GPBK6724"
     },
     {
       "map": "assets/layout/steps/person-1-page-9.webp",
-      "clouds": [
-        "GPBK6725"
-      ]
+      "cloud": "GPBK6725"
     }
   ],
   "2": [
     {
       "map": "assets/layout/map-2.webp",
-      "clouds": [
-        "GPBK6727",
-        "GPBK6728",
-        "GPBK6729"
-      ]
+      "cloud": "GPBK6727"
     },
     {
       "map": "assets/layout/steps/person-2-page-2.webp",
-      "clouds": []
+      "cloud": "GPBK6728"
     },
     {
       "map": "assets/layout/steps/person-2-page-3.webp",
-      "clouds": []
+      "cloud": "GPBK6729"
     }
   ],
   "3": [
     {
       "map": "assets/layout/map-3.webp",
-      "clouds": [
-        "GPBK6732"
-      ]
+      "cloud": "GPBK6732"
     }
   ],
   "4": [
     {
       "map": "assets/layout/map-4.webp",
-      "clouds": [
-        "GPBK6733",
-        "GPBK6734"
-      ]
+      "openingCloud": "GPBK6733",
+      "cloud": "GPBK6734"
     },
     {
       "map": "assets/layout/steps/person-4-page-2.webp",
-      "clouds": [
-        "GPBK6735"
-      ]
+      "cloud": "GPBK6735"
     },
     {
       "map": "assets/layout/steps/person-4-page-3.webp",
-      "clouds": [
-        "GPBK6736"
-      ]
+      "cloud": "GPBK6736"
     }
   ]
 };
